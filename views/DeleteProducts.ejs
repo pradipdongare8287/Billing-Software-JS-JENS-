@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Delete Products - JS JEANS</title>
+    <style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 25px;
+        background: #f1f4f9;
+        font-family: Arial, sans-serif;
+        color: #202938;
+    }
+
+    .delete-page {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #111827, #263b59);
+        color: white;
+        padding: 30px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    .page-header h1 {
+        margin: 0 0 10px;
+        font-size: 28px;
+    }
+
+    .page-header p {
+        margin: 0;
+        color: #cbd5e1;
+        font-size: 14px;
+    }
+
+    .product-count {
+        display: inline-block;
+        margin-top: 18px;
+        background: rgba(255,255,255,0.15);
+        padding: 8px 14px;
+        border-radius: 30px;
+        font-size: 13px;
+    }
+
+    #savedProductsList {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .saved-product-card {
+        background: white;
+        padding: 22px;
+        border-radius: 14px;
+        border: 1px solid #e5eaf1;
+        box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+        transition: 0.25s;
+    }
+
+    .saved-product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.09);
+    }
+
+    .saved-product-card h3 {
+        margin: 0 0 18px;
+        font-size: 19px;
+        color: #172338;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .saved-size-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 11px 12px;
+        margin-bottom: 8px;
+        background: #f7f9fc;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .saved-size-row span:last-child {
+        font-weight: bold;
+        color: #16834a;
+    }
+
+    .btn-danger {
+        width: 100%;
+        margin-top: 18px;
+        padding: 12px;
+        background: #fff0f0;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-danger:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    .back-btn {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 12px 20px;
+        background: #172338;
+        color: white;
+        text-decoration: none;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .back-btn:hover {
+        background: #334b6b;
+    }
+
+    .empty-products {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 55px 20px;
+        background: white;
+        border-radius: 14px;
+        color: #64748b;
+    }
+
+    @media(max-width: 600px) {
+        body {
+            padding: 14px;
+        }
+
+        .page-header {
+            padding: 22px;
+        }
+
+        .page-header h1 {
+            font-size: 23px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+    <section class="form-card">
+
+        <h2>Manage Products</h2>
+
+        <div id="savedProductsList"></div>
+
+        <a href="/" class="btn btn-secondary">
+            <button style="padding:5px;margin:10px;background-color:rgb(9, 209, 59);font-size:17px;border-radius:20px;">
+                Back to Billing
+            </button>
+        </a>
+
+    </section>
+
+
+    <script>
+
+const STORAGE_KEY = "jsJeansBillingData";
+
+function displayProducts() {
+
+    const savedProductsList = document.getElementById("savedProductsList");
+
+    savedProductsList.innerHTML = "";
+
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+    const savedProducts = data && Array.isArray(data.products)
+        ? data.products
+        : [];
+
+    if (savedProducts.length === 0) {
+
+        savedProductsList.textContent = "No Products Available.";
+
+        return;
+
+    }
+
+    savedProducts.forEach(product => {
+
+        const card = document.createElement("div");
+
+        card.className = "saved-product-card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = product.name;
+
+        card.appendChild(heading);
+
+        product.sizes.forEach(item => {
+
+            const row = document.createElement("div");
+
+            row.className = "saved-size-row";
+
+            const sizeText = document.createElement("span");
+
+            sizeText.textContent = "Size: " + item.size;
+
+            const priceText = document.createElement("span");
+
+            priceText.textContent = "Price: ₹" + Number(item.price).toFixed(2);
+
+            row.appendChild(sizeText);
+
+            row.appendChild(priceText);
+
+            card.appendChild(row);
+
+        });
+
+        const deleteBtn = document.createElement("button");
+
+        deleteBtn.type = "button";
+
+        deleteBtn.textContent = "Delete Product";
+
+        deleteBtn.className = "btn btn-danger";
+
+        deleteBtn.addEventListener("click", function() {
+
+            const confirmDelete = confirm(
+                "Are you sure you want to delete " + product.name + "?"
+            );
+
+            if (!confirmDelete) return;
+
+            const latestData = JSON.parse(
+                localStorage.getItem(STORAGE_KEY)
+            ) || {};
+
+            latestData.products = (
+                Array.isArray(latestData.products)
+                    ? latestData.products
+                    : []
+            ).filter(p => p.id !== product.id);
+
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(latestData)
+            );
+
+            displayProducts();
+
+            alert("Product deleted successfully!");
+
+        });
+
+        card.appendChild(deleteBtn);
+
+        savedProductsList.appendChild(card);
+
+    });
+
+}
+
+displayProducts();
+
+</script>
+
+</body>
+</html>

@@ -286,6 +286,7 @@ body {
 .btn-success {
     background: #16a34a;
     color: white;
+    cursor: pointer;
 }
 
 .btn-secondary {
@@ -337,6 +338,7 @@ body {
     .footer,
     .form-card {
         display: none !important;
+
     }
 
     .container {
@@ -630,3 +632,207 @@ body {
         font-size: 12px;
     }
 }
+
+
+/* =================================
+   PRODUCT MANAGEMENT DESIGN
+================================= */
+
+.form-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-card h2 {
+    color: #183153;
+    font-size: 21px;
+    margin: 8px 0;
+}
+
+.form-card h3 {
+    color: #183153;
+    font-size: 16px;
+    margin: 10px 0;
+}
+
+.form-card hr {
+    border: none;
+    border-top: 1px solid #dce4ee;
+    margin: 12px 0;
+}
+
+/* Product Form */
+
+#masterProductForm,
+#productForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#masterProductForm input,
+#productForm input,
+#productForm select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d7e0ed;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+    color: #172b4d;
+}
+
+#masterProductForm input:focus,
+#productForm input:focus,
+#productForm select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #2563eb15;
+}
+
+/* Size Price Rows */
+
+.size-price-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+}
+
+.size-price-row input {
+    min-width: 0;
+}
+
+/* Buttons */
+
+.form-card .btn {
+    border: none;
+    border-radius: 7px;
+    padding: 12px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.form-card .btn-primary {
+    background: #183153;
+    color: white;
+}
+
+.form-card .btn-primary:hover {
+    background: #2563eb;
+}
+
+.form-card .btn-secondary {
+    background: #e8eef7;
+    color: #183153;
+}
+
+.save_bill_buttton{
+    padding-left:10px;
+    padding-right:10px;
+    padding:2px;
+    background: #16a34a;
+    color: white;
+    cursor: pointer;
+}
+
+.form-card .btn-danger {
+    background: #dc3545;
+    color: white;
+    cursor: pointer;
+}
+
+.form-card .btn:hover {
+    opacity: 0.9;
+}
+
+/* Backup Section */
+
+#exportBackupBtn,
+#importBackupBtn {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+/* Disabled Select */
+
+#productForm select:disabled {
+    background: #f1f5f9;
+    cursor: not-allowed;
+}
+
+/* Mobile Responsive */
+
+@media screen and (max-width: 600px) {
+
+    .size-price-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .size-price-row .removeSizeBtn {
+        grid-column: 1 / -1;
+    }
+
+    .form-card {
+        padding: 15px;
+    }
+
+    .form-card .btn {
+        width: 100%;
+    }
+}
+
+
+@media print {
+    #paymentMode {
+        appearance: none;
+        -webkit-appearance: none;
+        border: none;
+        background: transparent;
+        color: #000;
+        font-weight: bold;
+        font-size: inherit;
+        padding: 0;
+        outline: none;
+    }
+}
+
+.saved-product-card {
+    border: 1px solid #ddd;
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.saved-product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.saved-product-header h4 {
+    margin: 0;
+}
+
+.saved-size-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+

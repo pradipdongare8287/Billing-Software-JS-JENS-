@@ -4,6 +4,7 @@ const session = require('express-session')
 const { read } = require('fs')
 const mysql = require('mysql2')
 const util = require('util')
+require('dotenv').config();
 
 var database = mysql.createConnection({
     host:'bwew1zj0knak8simqote-mysql.services.clever-cloud.com',
@@ -15,7 +16,7 @@ var database = mysql.createConnection({
 const query = util.promisify(database.query).bind(database)
 
  function session_check(req,res,next){
-    if(req.session.username && req.session.password){
+    if(req.session.username=='admin'){
         next()
     }
     else{
@@ -37,25 +38,58 @@ Website.get('/',session_check,(req,res)=>{
     res.render('Software.ejs')
 })
 
+Website.get('/delete-products', session_check, (req, res) => {
+    res.render('DeleteProducts.ejs');
+});
+
 Website.get('/login',(req,res)=>{
     res.render('login.ejs')
 })
 
-Website.post('/login_check',async(req,res)=>{
-    var {username,password} = req.body
-    var check_login = 'select * from login where Username = ? and Password = ?'
-    var get_user = await query(check_login,[username,password])
-    if(get_user[0]){
-        req.session.username = get_user[0].Username
-        req.session.password = get_user[0].Password
-        res.redirect('/')
+
+Website.post('/login_check', async (req, res) => {
+    try {
+        var { password } = req.body;
+
+        // India current time (HHMM format)
+        const currentTime = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        }).format(new Date()).replace(/[^0-9]/g, '');
+
+        console.log("Entered Password:", password);
+        console.log("Current Time Password:", currentTime);
+
+        if (password === currentTime) {
+
+                    req.session.username = 'admin';
+
+
+                    req.session.save((err) => {
+                        if (err) {
+                            console.log("SESSION ERROR:", err);
+                            return res.redirect('/login');
+                        }
+
+                        res.redirect('/');
+                    });
+
+                } 
+        else {
+            res.redirect('/login');
+        }
+
+    } catch (error) {
+        console.log(error);
+        res.redirect('/login');
     }
-    else{
-        res.redirect('/login')
-    }
-    // res.send(get_user)
-    
-    // res.send(req.body)
+});
+
+Website.get('/logout',(req,res)=>{
+    req.session.destroy()
+    res.redirect('/login')
 })
 
-Website.listen(3000)
+Website.listen(3000);

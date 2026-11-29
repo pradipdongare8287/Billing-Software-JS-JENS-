@@ -1,205 +1,300 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="mr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyShop Billing Software</title>
+    <title>JS JEANS POINT BILLING</title>
     <link rel="stylesheet" href="/Software.css">
 </head>
 <body>
 
 <header class="header no-print">
-    <h2>🛒 JSJens <span>Billing</span></h2>
-    <p>Simple Billing Management System</p>
+    <h2>🛒 JSJenspoint <span>बिलिंग</span></h2>
+    <p>सोपे बिल व्यवस्थापन प्रणाली</p>
 </header>
 
 <main class="container">
 
-    <section class="form-card no-print">
-        <h2>Add Product</h2>
+<section class="form-card no-print">
 
-        <form id="productForm">
-            <div class="form-group">
-                <label>Product Name</label>
-                <input type="text" id="productName"
-                       placeholder="Enter product name" required>
-            </div>
+    <h2>प्रॉडक्ट व्यवस्थापन</h2>
 
-            <div class="form-group">
-                <label>Amount / Rate (₹)</label>
-                <input type="tel" id="productRate"
-                       placeholder="Enter rate" min="0.01"
+    <form id="masterProductForm">
+
+        <div class="form-group">
+            <label>प्रॉडक्टचे नाव</label>
+            <input type="text" id="masterProductName"
+                   placeholder="प्रॉडक्टचे नाव टाका" required>
+        </div>
+
+        <h3>साईज आणि किंमत</h3>
+
+        <div id="sizePriceContainer">
+
+            <div class="size-price-row">
+                <input type="text" class="productSize"
+                       placeholder="साईज (M, L, 32)" required>
+
+                <input type="number" class="productPrice"
+                       placeholder="किंमत ₹" min="0.01"
                        step="0.01" required>
             </div>
 
-            <div class="form-group">
-                <label>Quantity</label>
-                <input type="number" id="productQty"
-                       placeholder="Enter quantity" min="1"
-                       step="1" value="1" required>
-            </div>
+        </div>
 
-            <button type="submit" class="btn btn-primary">
-                + Add Product
-            </button>
-        </form>
-    </section>
+        <button type="button" id="addSizeBtn"
+                class="btn btn-secondary">
+            + आणखी साईज जोडा
+        </button>
 
-    
+        <button type="submit" class="btn btn-primary">
+            प्रॉडक्ट सेव्ह करा
+        </button>
+
+    </form>
+
+    <hr>
+
+    <h5>
+        <a href="/delete-products">
+           <button style="padding:5px;background-color:skyblue;">
+                जोडलेले प्रॉडक्ट पहा
+           </button>
+        </a>
+    </h5>
+
+    <h2>बिल तयार करा</h2>
+
+    <form id="productForm">
+
+        <div class="form-group">
+            <label>प्रॉडक्ट निवडा</label>
+            <select id="productSelect" required>
+                <option value="">प्रॉडक्ट निवडा</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>साईज निवडा</label>
+            <select id="sizeSelect" required disabled>
+                <option value="">साईज निवडा</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>दर (₹)</label>
+            <input type="number" id="productRate" readonly>
+        </div>
+
+        <div class="form-group">
+            <label>नग संख्या</label>
+            <input type="number" id="productQty"
+                   min="1" value="1" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            + बिलामध्ये जोडा
+        </button>
+
+    </form>
+
+    <hr>
+
+    <h2>डेटाचा बॅकअप</h2>
+
+    <button type="button" id="exportBackupBtn"
+            class="btn btn-success">
+        बॅकअप डाउनलोड करा
+    </button>
+
+    <button type="button" id="importBackupBtn"
+            class="btn btn-secondary">
+        बॅकअप पुन्हा मिळवा
+    </button>
+    <a href="/logout">
+    <button style="background-color:rgba(241, 12, 12, 0.5);color:red" type="button" id="importBackupBtn"
+            class="btn btn-secondary">
+        लॉगआउट करा
+    </button>
+    </a>
+
+    <input type="file" id="backupFile"
+           accept=".json,application/json" hidden>
+
+</section>
+
 <section class="bill-card">
 
-    <!-- Shop Header -->
-    <div class="shop-header">
-        <h1>Js Jeans</h1>
-        <p>All Types of Products Available Here</p>
-        <p>Main Road, Jamkhed, Maharashtra</p>
-        <p>Mobile: +91 9876543210</p>
-        <p>GSTIN: 27XXXXXXXXXX1Z5</p>
+    <!-- दुकानाची माहिती -->
+    <div style="background-color: #193052;color:white" class="shop-header">
+        <h1 style="color:white;">जेएस जीन्स पॉइंट</h1>
+        <p>येथे सर्व प्रकारची उत्पादने उपलब्ध आहेत</p>
+        <p>शाखा, जामखेड, पाटोदा , करमाळा ,खर्डा</p>
+        <p>मोबाईल: +91 9284659627</p>
+        
     </div>
 
     <div class="invoice-title">
-        <h2>TAX INVOICE / CASH BILL</h2>
-        <span>Original for Customer</span>
+        <h2> रोख बिल</h2>
+        <span>ग्राहकासाठी मूळ प्रत</span>
     </div>
 
-    <!-- Invoice Information -->
+    <!-- बिलाची माहिती -->
     <div class="invoice-info">
         <div>
-            <p><strong>Invoice No:</strong> INV-001</p>
-            <p><strong>Date:</strong> <span id="billDate"></span></p>
+            <p><strong>दिनांक:</strong> <span id="billDate"></span></p>
         </div>
 
         <div>
-            <p><strong>Payment:</strong> Cash</p>
-            <p><strong>Status:</strong> Paid</p>
+            <p><strong>पेमेंट स्थिती:</strong> भरलेले</p>
         </div>
     </div>
 
-    <!-- Customer Details -->
+    <!-- बिलाचा इतिहास -->
+    <section class="bill-card no-print">
+       
+
+        <button type="button" style="color:;background-color:#39a110;font-weight:bold;border-radius:20px;"  id="downloadExcelBtn" class="btn btn-primary">
+            बिलांचा इतिहास एक्सेलमध्ये डाउनलोड Excel फाईल मध्ये आजचा सगळा
+        </button>
+    </section>
+
+    <!-- ग्राहकाची माहिती -->
     <!-- <div class="customer-info">
-        <h3>Customer Details</h3>
+        <h3>ग्राहकाची माहिती</h3>
 
         <div class="customer-grid">
             <div>
-                <label>Customer Name</label>
+                <label>ग्राहकाचे नाव</label>
                 <input type="text" id="customerName"
-                       placeholder="Enter customer name">
+                       placeholder="ग्राहकाचे नाव टाका">
             </div>
 
             <div>
-                <label>Mobile Number</label>
+                <label>मोबाईल नंबर</label>
                 <input type="tel" id="customerMobile"
-                       placeholder="Enter mobile number">
+                       placeholder="मोबाईल नंबर टाका">
             </div>
 
             <div>
-                <label>Address</label>
+                <label>पत्ता</label>
                 <input type="text" id="customerAddress"
-                       placeholder="Enter address">
+                       placeholder="पत्ता टाका">
             </div>
             <div>
-                <label>Branch</label>
+                <label>शाखा</label>
                 <input type="text" id="Branch"
-                       placeholder="Enter Branch">
+                       placeholder="शाखा टाका">
             </div>
         </div>
     </div> -->
 
-    <!-- Product Table -->
+    <!-- प्रॉडक्टचे टेबल -->
     <div class="table-wrapper">
         <table class="invoice-table">
             <thead>
                 <tr>
-                    <th>Sr.</th>
-                    <th>Product Description</th>
-                    <th>Rate (₹)</th>
-                    <th>Qty</th>
-                    <th>Amount (₹)</th>
-                    <th class="no-print">Action</th>
+                    <th>अ. क्र.</th>
+                    <th>प्रॉडक्टचे वर्णन</th>
+                    <th>दर (₹)</th>
+                    <th>नग</th>
+                    <th>एकूण रक्कम (₹)</th>
+                    <th class="no-print">कृती</th>
                 </tr>
             </thead>
 
             <tbody id="billItems">
                 <tr>
                     <td colspan="6" class="empty">
-                        No products added yet.
+                        अजून कोणतेही प्रॉडक्ट जोडलेले नाही.
                     </td>
                 </tr>
             </tbody>
         </table>
     </div>
 
-    <!-- Bill Calculation -->
-   
-<div class="totals-box">
+    <!-- बिलाची गणना -->
+    <div class="totals-box">
 
-    <h3>Product Billing</h3>
+        
 
-    <div class="table-wrapper">
-        <table class="billing-table">
-          
+        <div class="table-wrapper">
+            <table class="billing-table">
+                <tfoot>
+                    <tr>
+                        <td colspan="3">एकूण रक्कम</td>
+                        <td id="grandTotal">₹ 0.00</td>
+                        <td class="no-print"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
 
-            <!-- <tbody id="billItems">
-             Product add केल्यावर इथे rows येतील -->
-            <!-- </tbody> -->
-
-            <tfoot>
-                <tr>
-                    <td colspan="3">Total Amount</td>
-                    <td id="grandTotal">₹ 0.00</td>
-                    <td class="no-print"></td>
-                </tr>
-            </tfoot>
-        </table>
     </div>
 
-</div>
-
-
-    <!-- Payment and Footer -->
+    <!-- पेमेंट आणि तळटीप -->
     <div class="payment-info">
         <div>
-            <h3>Payment Information</h3>
-            <p>Payment Mode: Cash / UPI</p>
-            <p>Thank you for your purchase!</p>
-        </div>
+            <h3>पेमेंटची माहिती</h3>
 
-        <div class="signature">
-            <p>For MY SHOP</p>
-            <br><br>
-            <p>Authorized Signature</p>
+            <p>
+                पेमेंटची पद्धत:
+                <select id="paymentMode">
+                    <option value="CASH">CASH</option>
+                    <option value="ONLINE">ONLINE</option>
+                    <option value="CARD">CARD</option>
+                </select>
+            </p>
+
+            <p>खरेदी केल्याबद्दल धन्यवाद!</p>
         </div>
+    </div>
+
+    <div class="signature">
+        <p>जेएस जीन्स पॉइंट तर्फे</p>
+        <br><br>
+        <p>अधिकृत स्वाक्षरी</p>
     </div>
 
     <div class="invoice-footer">
-        <p>Goods once sold will be subject to shop policy.</p>
-        <strong>Thank You! Visit Again.</strong>
-    </div>
+        <p>एकदा विकलेला माल दुकानाच्या नियमानुसार परत घेतला जाणार नाही 
+            
+        </p>
+        <strong>धन्यवाद! पुन्हा भेट द्या.</strong><br/><br/>
 
-    <!-- Buttons -->
+        <p>Software Devloped By Pradip Dongare❤️From A2Z IT HUB AHILYANAGAR</p>
+    </div>
+git -c core.editor="notepad" rebase --continue
+    <!-- बटणे -->
     <div class="bill-actions no-print">
         <button type="button" class="btn btn-success"
-                id="printBtn">🖨 Print Bill</button>
+                id="printBtn">🖨 बिल प्रिंट करा</button>
+
+        <button type="button" id="saveBillBtn" class="save_bill_buttton">
+            बिल सेव्ह करा
+        </button>
 
         <button type="button" class="btn btn-secondary"
-                id="resetBtn">↻ New Bill</button>
+                id="resetBtn">↻ नवीन बिल</button>
 
         <button type="button" class="btn btn-danger"
-                id="clearBtn">Clear Products</button>
+                id="clearBtn">प्रॉडक्ट काढून टाका</button>
     </div>
 
 </section>
 
-
 </main>
 
-<footer class="footer no-print">
-    Js Jens Billing Software Made By Pradip Dongare All Copy Rights Reserved © 2026
+<div style="height:20px;width:100%;background-color:#193052;text-align:center;color:white;">
+    <footer  class="footer no-print">
+    Software Build By Pradip Dongare From A2Z IT HUB All Copy Rights Reserved
 </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="/js/billing.js"></script>
 
 <script src="script.js"></script>
 </body>
 </html>
-
-
