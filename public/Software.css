@@ -336,6 +336,7 @@ body {
     .no-print,
     .header,
     .footer,
+    .remainingAmount_data,
     .form-card {
         display: none !important;
 

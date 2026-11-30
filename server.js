@@ -6,14 +6,6 @@ const mysql = require('mysql2')
 const util = require('util')
 require('dotenv').config();
 
-var database = mysql.createConnection({
-    host:'bwew1zj0knak8simqote-mysql.services.clever-cloud.com',
-    user:'u1ix698h48g9fyw7',
-    password:'7eXbbU7vO8X8ZXzR8jHH',
-    database:'bwew1zj0knak8simqote'
-})
-
-const query = util.promisify(database.query).bind(database)
 
  function session_check(req,res,next){
     if(req.session.username=='admin'){

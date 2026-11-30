@@ -18,51 +18,174 @@
 
 <section class="form-card no-print">
 
+    
+<!-- ADMIN CODE SECTION -->
+
+<div id="adminCodeSection" style="
+    max-width:380px;
+    margin:50px auto;
+    padding:35px 30px;
+    background:linear-gradient(145deg,#ffffff,#f1f5f9);
+    border-radius:16px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.12);
+    text-align:center;
+    border:1px solid #e2e8f0;
+">
+
+    <div style="
+        width:65px;
+        height:65px;
+        margin:0 auto 18px;
+        background:#e0e7ff;
+        border-radius:50%;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:30px;
+    ">
+        🔐
+    </div>
+
+    <h2 style="
+        margin:0 0 8px;
+        color:#1e293b;
+        font-size:25px;
+        font-weight:700;
+    ">
+        Admin Access
+    </h2>
+
+    <p style="
+        color:#64748b;
+        font-size:14px;
+        margin-bottom:25px;
+    ">
+        Enter your admin code to continue
+    </p>
+
+    <input type="text"
+           id="adminCodeInput"
+           placeholder="Enter Admin Code"
+           style="
+               width:100%;
+               box-sizing:border-box;
+               padding:13px 15px;
+               border:1px solid #cbd5e1;
+               border-radius:9px;
+               outline:none;
+               font-size:16px;
+               text-align:center;
+               letter-spacing:2px;
+               margin-bottom:15px;
+               background:white;
+           ">
+
+    <button type="button"
+            id="adminCodeBtn"
+            style="
+                width:100%;
+                padding:13px;
+                background:linear-gradient(135deg,#2563eb,#1d4ed8);
+                color:white;
+                border:none;
+                border-radius:9px;
+                font-size:16px;
+                font-weight:600;
+                cursor:pointer;
+                box-shadow:0 4px 10px rgba(37,99,235,0.25);
+            ">
+        🔓 Unlock Admin Panel
+    </button>
+
+    <p id="adminCodeError" style="
+        color:#dc2626;
+        font-size:14px;
+        font-weight:500;
+        margin:15px 0 0;
+    "></p>
+
+</div>
+
+
+
+<!-- PRODUCT MANAGEMENT SECTION -->
+<div id="productManagementSection" style="display:none;">
+
+    
+<button type="button" id="adminLogoutBtn"
+    style="
+        padding:11px 22px;
+        background:linear-gradient(135deg,#ef4444,#b91c1c);
+        color:white;
+        border:none;
+        border-radius:9px;
+        font-size:14px;
+        font-weight:600;
+        cursor:pointer;
+        box-shadow:0 4px 10px rgba(239,68,68,0.25);
+        display:inline-flex;
+        align-items:center;
+        gap:8px;
+        margin-bottom:20px;
+    ">
+    🔒 Product Logout
+</button>
+
+
     <h2>प्रॉडक्ट व्यवस्थापन</h2>
-
     <form id="masterProductForm">
-
         <div class="form-group">
             <label>प्रॉडक्टचे नाव</label>
             <input type="text" id="masterProductName"
                    placeholder="प्रॉडक्टचे नाव टाका" required>
         </div>
-
         <h3>साईज आणि किंमत</h3>
-
         <div id="sizePriceContainer">
-
             <div class="size-price-row">
                 <input type="text" class="productSize"
                        placeholder="साईज (M, L, 32)" required>
-
                 <input type="number" class="productPrice"
                        placeholder="किंमत ₹" min="0.01"
                        step="0.01" required>
             </div>
-
         </div>
-
         <button type="button" id="addSizeBtn"
                 class="btn btn-secondary">
             + आणखी साईज जोडा
         </button>
-
         <button type="submit" class="btn btn-primary">
             प्रॉडक्ट सेव्ह करा
         </button>
-
     </form>
+    
+<a href="/delete-products" style="
+    display:inline-block;
+    margin-top:15px;
+    text-decoration:none;
+">
+    <button type="button" style="
+        padding:12px 22px;
+        background:linear-gradient(135deg,#0ea5e9,#0284c7);
+        color:white;
+        border:none;
+        border-radius:9px;
+        font-size:15px;
+        font-weight:600;
+        cursor:pointer;
+        box-shadow:0 4px 10px rgba(14,165,233,0.25);
+        transition:0.3s;
+    ">
+        📦 जोडलेले प्रॉडक्ट पहा
+    </button>
+</a>
 
     <hr>
 
-    <h5>
-        <a href="/delete-products">
-           <button style="padding:5px;background-color:skyblue;">
-                जोडलेले प्रॉडक्ट पहा
-           </button>
-        </a>
-    </h5>
+</div>
+
+
+
+       
 
     <h2>बिल तयार करा</h2>
 
@@ -105,12 +228,12 @@
 
     <button type="button" id="exportBackupBtn"
             class="btn btn-success">
-        बॅकअप डाउनलोड करा
+      आपल्या शाखेचा बॅकअप डाउनलोड करा
     </button>
 
     <button type="button" id="importBackupBtn"
             class="btn btn-secondary">
-        बॅकअप पुन्हा मिळवा
+        मेन शाखेकडून प्रोडक्ट चा बॅकअप उपलोड करा
     </button>
     <a href="/logout">
     <button style="background-color:rgba(241, 12, 12, 0.5);color:red" type="button" id="importBackupBtn"
@@ -118,6 +241,9 @@
         लॉगआउट करा
     </button>
     </a>
+    <button type="button" style="background-color:rgb(12, 95, 16);color:white"  id="downloadExcelBtn" class="btn btn-primary" onclick="return confirm('आजचा बिल रेकॉर्ड download करायचा का ')">
+            बिलांचा इतिहास एक्सेलमध्ये डाउनलोड Excel फाईल मध्ये आजचा सगळा
+    </button>
 
     <input type="file" id="backupFile"
            accept=".json,application/json" hidden>
@@ -127,8 +253,8 @@
 <section class="bill-card">
 
     <!-- दुकानाची माहिती -->
-    <div style="background-color: #193052;color:white" class="shop-header">
-        <h1 style="color:white;">जेएस जीन्स पॉइंट</h1>
+    <div  class="shop-header">
+        <h1>जेएस जीन्स पॉइंट</h1>
         <p>येथे सर्व प्रकारची उत्पादने उपलब्ध आहेत</p>
         <p>शाखा, जामखेड, पाटोदा , करमाळा ,खर्डा</p>
         <p>मोबाईल: +91 9284659627</p>
@@ -144,6 +270,7 @@
     <div class="invoice-info">
         <div>
             <p><strong>दिनांक:</strong> <span id="billDate"></span></p>
+            <p><strong>Invoice No:</strong> <span id="invoiceNumber">-</span></p>
         </div>
 
         <div>
@@ -152,13 +279,13 @@
     </div>
 
     <!-- बिलाचा इतिहास -->
-    <section class="bill-card no-print">
+    <!-- <section class="bill-card no-print">
        
 
         <button type="button" style="color:;background-color:#39a110;font-weight:bold;border-radius:20px;"  id="downloadExcelBtn" class="btn btn-primary">
             बिलांचा इतिहास एक्सेलमध्ये डाउनलोड Excel फाईल मध्ये आजचा सगळा
         </button>
-    </section>
+    </section> -->
 
     <!-- ग्राहकाची माहिती -->
     <!-- <div class="customer-info">
@@ -233,23 +360,43 @@
 
     </div>
 
-    <!-- पेमेंट आणि तळटीप -->
-    <div class="payment-info">
-        <div>
-            <h3>पेमेंटची माहिती</h3>
+    <!-- पेमेंट आणि तपशील -->
+    
+<div class="payment-info">
+    <div>
+        <h3>पेमेंटची माहिती</h3>
 
-            <p>
-                पेमेंटची पद्धत:
-                <select id="paymentMode">
-                    <option value="CASH">CASH</option>
-                    <option value="ONLINE">ONLINE</option>
-                    <option value="CARD">CARD</option>
-                </select>
-            </p>
+        <p>
+            Cash Amount:
+            <input
+                type="number"
+                id="cashAmount"
+                value="0"
+                min="0"
+                step="0.01"
+                placeholder="Enter Cash Amount"
+            >
+        </p>
 
-            <p>खरेदी केल्याबद्दल धन्यवाद!</p>
-        </div>
+        <p>
+             पेमेंटची पद्धत:
+            <select id="paymentMode" required>
+                <option value="">No Selected Payment Status</option>
+                <option value="CASH">CASH</option>
+                <option value="ONLINE">ONLINE</option>
+                <option value="CARD">CARD</option>
+            </select>
+        </p>
+
+        <p class="remainingAmount_data">
+            Remaining Amount:
+            <strong id="remainingAmount">₹0.00</strong>
+        </p>
+
+       
     </div>
+</div>
+
 
     <div class="signature">
         <p>जेएस जीन्स पॉइंट तर्फे</p>
@@ -292,7 +439,8 @@
 </footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
 <script src="/js/billing.js"></script>
 
 <script src="script.js"></script>

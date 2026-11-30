@@ -6,7 +6,7 @@ let billProducts = [];
 let billHistory = [];
 let savedBillSignature = "";
 
-
+let currentBillNumber = "BILL-" + Date.now();
 // =================================
 // HTML ELEMENTS
 // =================================
@@ -526,9 +526,14 @@ productForm.addEventListener("submit", function(e) {
 // DISPLAY BILL
 // =================================
 
+
 function displayBill() {
 
+    document.getElementById("invoiceNumber").textContent = currentBillNumber;
+
     billItems.innerHTML = "";
+
+    
 
     let total = 0;
 
@@ -551,7 +556,7 @@ function displayBill() {
 
 
         grandTotal.textContent = "₹0.00";
-
+        calculateSplitPayment();
         return;
 
     }
@@ -605,6 +610,33 @@ function displayBill() {
 }
 
 
+
+ // =================================
+ // SPLIT PAYMENT CALCULATION
+ // =================================
+
+const cashAmountInput = document.getElementById("cashAmount");
+const remainingAmountDisplay = document.getElementById("remainingAmount");
+
+function calculateSplitPayment() {
+
+    const totalText = document.getElementById("grandTotal").textContent;
+
+    const total = Number(totalText.replace(/[₹,\s]/g, "")) || 0;
+
+    let cash = Number(cashAmountInput.value) || 0;
+
+    if (cash < 0) cash = 0;
+
+    const remaining = total - cash;
+
+    remainingAmountDisplay.textContent =
+        "₹" + Math.max(0, remaining).toFixed(2);
+}
+
+cashAmountInput.addEventListener("input", calculateSplitPayment);
+
+
 // =================================
 // DELETE BILL ITEM
 // =================================
@@ -651,14 +683,40 @@ document.getElementById("clearBtn").addEventListener("click", function() {
 // =================================
 
 
+
 document.getElementById("printBtn").addEventListener("click", function() {
+
+    // CHECK PAYMENT MODE FIRST
+    const selectedPaymentMode = document.getElementById("paymentMode").value;
+
+    if (!selectedPaymentMode) {
+        alert("Please select Payment Mode before printing bill!");
+        return;
+    }
 
     // AUTOMATICALLY SAVE BILL
     if (saveCurrentBill()) {
+
         // PRINT BILL
         window.print();
+
+        // CLEAR OLD BILL AFTER PRINT
+        billProducts = [];
+        currentBillNumber = "BILL-" + Date.now();
+
+        savedBillSignature = "";
+
+        // RESET PAYMENT MODE
+        document.getElementById("paymentMode").value = "";
+
+        // SAVE AND REFRESH
+        saveData();
+
+        displayBill();
     }
+
 });
+
 
 
 
@@ -696,9 +754,12 @@ document.getElementById("resetBtn").addEventListener("click", function() {
 });
 
 
+
+
 // =================================
 // SAVE BILL TO HISTORY
 // =================================
+
 
 
 function saveCurrentBill() {
@@ -718,24 +779,49 @@ function saveCurrentBill() {
         return false;
     }
 
-    const selectedPaymentMode = paymentMode.value;
-
     // CALCULATE TOTAL
     const total = billProducts.reduce((sum, item) => {
         return sum + (Number(item.rate) * Number(item.qty));
     }, 0);
 
+    // GET PAYMENT DETAILS
+    const cash = Number(cashAmountInput.value) || 0;
+    const remaining = total - cash;
+    const selectedPaymentMode = paymentMode.value;
+
+    // VALIDATE CASH AMOUNT
+    if (cash < 0 || cash > total) {
+        alert("Please enter a valid Cash Amount!");
+        return false;
+    }
+
+    // VALIDATE REMAINING PAYMENT MODE
+    if (remaining > 0 && !selectedPaymentMode) {
+        alert("Please select Remaining Payment Mode!");
+        return false;
+    }
+
     // CREATE BILL
     const bill = {
-        billNumber: "BILL-" + Date.now(),
+        billNumber: currentBillNumber,
         billDate: new Date().toISOString(),
         products: JSON.parse(JSON.stringify(billProducts)),
         total: total,
-        paymentMode: selectedPaymentMode
+
+        cashAmount: cash,
+        remainingAmount: remaining,
+        paymentMode: remaining > 0 ? selectedPaymentMode : "NONE"
     };
 
     // SAVE BILL IN HISTORY
     billHistory.push(bill);
+
+    // SHOW SAME BILL NUMBER ON PRINTED BILL
+const invoiceNumberElement = document.getElementById("invoiceNumber");
+
+if (invoiceNumberElement) {
+    invoiceNumberElement.textContent = bill.billNumber;
+}
 
     // SAVE SIGNATURE
     savedBillSignature = currentSignature;
@@ -744,6 +830,7 @@ function saveCurrentBill() {
 
     return true;
 }
+
 
 // MANUAL SAVE BUTTON
 saveBillBtn.addEventListener("click", function() {
@@ -756,9 +843,30 @@ saveBillBtn.addEventListener("click", function() {
 
 
 
+
+// // =====================VALIDATION PAYMENT STAUS===========================
+
+
+// document.getElementById("printBtn").addEventListener("click", function () {
+
+//     const selectedPaymentMode = document.getElementById("paymentMode").value;
+
+//     if (!selectedPaymentMode) {
+//         alert("Please select Payment Mode before printing bill!");
+//         return;
+//     }
+
+//     saveCurrentBill();
+//     window.print();
+
+// });
+
+
 // =================================
 // JSON BACKUP DOWNLOAD
 // =================================
+
+
 
 exportBackupBtn.addEventListener("click", function() {
 
@@ -770,25 +878,14 @@ exportBackupBtn.addEventListener("click", function() {
 
         backupDate: new Date().toISOString(),
 
-        products: savedProducts,
-
-        billProducts: billProducts,
-
-        billHistory: billHistory,
-
-        savedBillSignature: savedBillSignature
+        products: savedProducts
 
     };
 
-
     const blob = new Blob(
-
         [JSON.stringify(backup, null, 2)],
-
         { type: "application/json" }
-
     );
-
 
     const url = URL.createObjectURL(blob);
 
@@ -800,10 +897,11 @@ exportBackupBtn.addEventListener("click", function() {
 
     link.click();
 
-
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
 });
+
+
 
 
 // =================================
@@ -811,11 +909,8 @@ exportBackupBtn.addEventListener("click", function() {
 // =================================
 
 importBackupBtn.addEventListener("click", function() {
-
     backupFile.click();
-
 });
-
 
 backupFile.addEventListener("change", function() {
 
@@ -823,9 +918,7 @@ backupFile.addEventListener("change", function() {
 
     if (!file) return;
 
-
     const reader = new FileReader();
-
 
     reader.onload = function(e) {
 
@@ -833,78 +926,51 @@ backupFile.addEventListener("change", function() {
 
             const backup = JSON.parse(e.target.result);
 
-
             if (
-
                 backup.app !== "JS_JEANS_BILLING" ||
-
-                !Array.isArray(backup.products) ||
-
-                !Array.isArray(backup.billProducts)
-
+                !Array.isArray(backup.products)
             ) {
-
                 alert("Invalid backup file!");
-
                 return;
-
             }
 
-
-            if (!confirm("Restore backup? Current saved data will be replaced.")) {
-
+            if (!confirm("Restore products backup? Current bill will be cleared.")) {
                 return;
-
             }
 
-
+            // RESTORE PRODUCTS
             savedProducts = backup.products;
 
-            billProducts = backup.billProducts;
+            // CLEAR CURRENT BILL
+            billProducts = [];
 
+            savedBillSignature = "";
 
-            billHistory = Array.isArray(backup.billHistory)
-
-                ? backup.billHistory
-
-                : [];
-
-
-            savedBillSignature =
-
-                typeof backup.savedBillSignature === "string"
-
-                    ? backup.savedBillSignature
-
-                    : "";
-
-
+            // SAVE UPDATED DATA
             saveData();
 
+            // REFRESH DISPLAY
             displayProducts();
-
             displayBill();
 
-
-            alert("Backup restored successfully!");
+            alert("मेन शाखेकडून बॅकअप यशस्वी मिळवला!");
 
         } catch (error) {
 
             alert("Unable to read backup file!");
-
             console.error(error);
 
         }
-
 
         backupFile.value = "";
 
     };
 
-
     reader.readAsText(file);
 
 });
+
+
 
 
 // =================================
@@ -931,121 +997,114 @@ if (sizePriceContainer.children.length === 0) {
 // DOWNLOAD TODAY'S SALES IN EXCEL
 // =================================
 
+
 downloadExcelBtn.addEventListener("click", function() {
 
     // CHECK EXCEL LIBRARY
-
     if (typeof XLSX === "undefined") {
-
         alert("Excel library is not loaded!");
-
         return;
-
     }
 
+    // GET TODAY'S DATE IN IST
+    const now = new Date();
 
-    // GET TODAY'S DATE
-
-    const today = new Date();
+    const today = new Date(
+        now.toLocaleString("en-US", {
+            timeZone: "Asia/Kolkata"
+        })
+    );
 
     const todayKey = [
-
         today.getFullYear(),
-
         String(today.getMonth() + 1).padStart(2, "0"),
-
         String(today.getDate()).padStart(2, "0")
-
     ].join("-");
 
-
     // FILTER TODAY'S BILLS
-
     const todayBills = billHistory.filter(bill => {
 
         const rawDate = String(bill.billDate);
-
         let billKey = "";
 
-
-        // NEW ISO DATE FORMAT
-
         if (/^\d{4}-\d{2}-\d{2}/.test(rawDate)) {
-
             billKey = rawDate.substring(0, 10);
-
         }
-
-        // OLD INDIAN DATE FORMAT
-
         else {
-
             const match = rawDate.match(
-
                 /^(\d{1,2})\/(\d{1,2})\/(\d{4})/
-
             );
 
-
             if (match) {
-
                 billKey =
-
                     match[3] + "-" +
-
                     match[2].padStart(2, "0") + "-" +
-
                     match[1].padStart(2, "0");
-
             }
-
         }
 
-
         return billKey === todayKey;
-
     });
 
-
     // CHECK TODAY'S BILLS
-
     if (todayBills.length === 0) {
-
         alert("Today's bills are not available!");
-
         return;
-
     }
-
 
     const excelData = [];
 
     let totalProductSale = 0;
-
     let totalCollectAmount = 0;
-
+    let totalCashAmount = 0;
+    let totalRemainingAmount = 0;
 
     // ADD BILL PRODUCTS TO EXCEL
-
     todayBills.forEach(bill => {
 
-        bill.products.forEach(product => {
+        
+let cash = Number(bill.cashAmount) || 0;
+let remaining = Number(bill.remainingAmount) || 0;
+
+// CHECK BILL PAYMENT TOTAL
+const billTotal = Number(bill.total) || 0;
+
+// OLD BILL OR INCORRECT PAYMENT DATA
+if (cash + remaining !== billTotal) {
+
+    if (bill.paymentMode === "CASH") {
+        cash = billTotal;
+        remaining = 0;
+    }
+    else {
+        cash = 0;
+        remaining = billTotal;
+    }
+}
+
+        const billTotalAmount = Number(bill.total) || 0;
+
+        bill.products.forEach((product, productIndex) =>{
 
             const qty = Number(product.qty);
-
             const amount = Number(product.rate) * qty;
 
-
             totalProductSale += qty;
-
 
             excelData.push({
 
                 "Bill No": bill.billNumber,
 
-                "Bill Date": bill.billDate,
+                "Bill Date": new Date(bill.billDate).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    hour12: true
+                }),
 
-                "Payment Mode": bill.paymentMode,
+                "Cash Amount": productIndex === 0 ? cash : "",
+
+                "Remaining Amount": productIndex === 0 ? remaining : "",
+
+                "Remaining Payment Mode": productIndex === 0 ? bill.paymentMode : "",
 
                 "Product Name": product.name,
 
@@ -1053,27 +1112,32 @@ downloadExcelBtn.addEventListener("click", function() {
 
                 "Qty": qty,
 
-                "Total Amount": amount
+                "Total Amount": amount,
+
+                "Bill Total": productIndex === 0 ? billTotalAmount : ""
 
             });
 
         });
 
-
         totalCollectAmount += Number(bill.total);
+        totalCashAmount += cash;
+        totalRemainingAmount += remaining;
 
     });
 
-
     // ADD FINAL TOTAL ROW
-
     excelData.push({
 
         "Bill No": "",
 
         "Bill Date": "",
 
-        "Payment Mode": "",
+        "Cash Amount": totalCashAmount,
+
+        "Remaining Amount": totalRemainingAmount,
+
+        "Remaining Payment Mode": "",
 
         "Product Name": "TOTAL PRODUCT SALE",
 
@@ -1082,46 +1146,150 @@ downloadExcelBtn.addEventListener("click", function() {
         "Qty": totalProductSale,
 
         "Total Amount": totalCollectAmount
+        
+
+        
 
     });
 
-
     // CREATE EXCEL WORKBOOK
+    
+// CREATE EXCEL WORKBOOK
+const workbook = XLSX.utils.book_new();
 
-    const workbook = XLSX.utils.book_new();
+const worksheet = XLSX.utils.json_to_sheet(excelData);
 
-    const worksheet = XLSX.utils.json_to_sheet(excelData);
+// GET EXCEL RANGE
+const range = XLSX.utils.decode_range(worksheet["!ref"]);
+
+// AUTOMATIC COLUMN WIDTH
+const columnWidths = [];
+
+for (let C = range.s.c; C <= range.e.c; C++) {
+
+    let maxLength = 0;
+
+    for (let R = range.s.r; R <= range.e.r; R++) {
+
+        const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+
+        const cell = worksheet[cellAddress];
+
+        if (cell && cell.v !== undefined) {
+            maxLength = Math.max(maxLength, String(cell.v).length);
+        }
+    }
+
+    columnWidths.push({
+        wch: Math.min(Math.max(maxLength + 4, 12), 35)
+    });
+}
+
+worksheet["!cols"] = columnWidths;
+
+// APPLY CELL BORDERS AND ALIGNMENT
+for (let R = range.s.r; R <= range.e.r; R++) {
+
+    for (let C = range.s.c; C <= range.e.c; C++) {
+
+        const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+
+        const cell = worksheet[cellAddress];
+
+        if (!cell) continue;
+
+        cell.s = {
+            border: {
+                top: { style: "thin", color: { rgb: "B7C9D6" } },
+                bottom: { style: "thin", color: { rgb: "B7C9D6" } },
+                left: { style: "thin", color: { rgb: "B7C9D6" } },
+                right: { style: "thin", color: { rgb: "B7C9D6" } }
+            },
+            alignment: {
+                vertical: "center",
+                horizontal: C === 0 || C === 1 || C === 4 || C === 5
+                    ? "center"
+                    : "left"
+            }
+        };
+
+        // HEADER ROW DESIGN
+        if (R === 0) {
+            cell.s.fill = {
+                patternType: "solid",
+                fgColor: { rgb: "17365D" }
+            };
+
+            cell.s.font = {
+                bold: true,
+                color: { rgb: "FFFFFF" },
+                sz: 11
+            };
+
+            cell.s.alignment = {
+                horizontal: "center",
+                vertical: "center"
+            };
+        }
+
+        // TOTAL PRODUCT SALE ROW DESIGN
+        if (R === range.e.r) {
+            cell.s.fill = {
+                patternType: "solid",
+                fgColor: { rgb: "D9EAD3" }
+            };
+
+            cell.s.font = {
+                bold: true,
+                color: { rgb: "274E13" },
+                sz: 11
+            };
+        }
+    }
+}
+
+// HEADER AND TOTAL ROW HEIGHT
+worksheet["!rows"] = [
+    { hpt: 25 },
+    ...Array.from(
+        { length: Math.max(0, range.e.r - 1) },
+        () => ({ hpt: 22 })
+    ),
+    { hpt: 25 }
+];
+
+// AMOUNT FORMAT
+for (let R = 1; R <= range.e.r; R++) {
+
+    ["C", "D", "I"].forEach(col => {
+
+        const cell = worksheet[col + (R + 1)];
+
+        if (cell && typeof cell.v === "number") {
+            cell.z = '₹#,##0.00';
+        }
+    });
+}
 
 
     // ADD SHEET
-
     XLSX.utils.book_append_sheet(
-
         workbook,
-
         worksheet,
-
         "Today's Sales"
-
     );
 
-
     // EXCEL FILE NAME
-
     const fileName =
-
         "JS_JEANS_TODAY_SALES_" +
-
         todayKey +
-
         ".xlsx";
 
-
     // DOWNLOAD EXCEL
-
     XLSX.writeFile(workbook, fileName);
 
 });
+
 
 // =================================
 // DISPLAY TODAY'S DATE ON INVOICE
@@ -1138,3 +1306,49 @@ if (billDateElement) {
     });
 
 }
+
+
+
+// ADMIN CODE SYSTEM
+
+const adminCodeInput = document.getElementById("adminCodeInput");
+const adminCodeBtn = document.getElementById("adminCodeBtn");
+const adminCodeError = document.getElementById("adminCodeError");
+
+const adminCodeSection = document.getElementById("adminCodeSection");
+const productManagementSection = document.getElementById("productManagementSection");
+const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+
+adminCodeBtn.addEventListener("click", function () {
+
+    const now = new Date();
+
+    const todayDate = String(now.getDate()).padStart(2, "0");
+    const currentMinute = String(now.getMinutes()).padStart(2, "0");
+
+    const correctCode = "JS" + todayDate + currentMinute;
+
+    if (adminCodeInput.value === correctCode) {
+
+        adminCodeSection.style.display = "none";
+        productManagementSection.style.display = "block";
+
+        adminCodeError.textContent = "";
+        adminCodeInput.value = "";
+
+    } else {
+
+        adminCodeError.textContent = "Wrong Admin Code!";
+    }
+
+});
+
+adminLogoutBtn.addEventListener("click", function () {
+
+    productManagementSection.style.display = "none";
+    adminCodeSection.style.display = "block";
+
+    adminCodeInput.value = "";
+    adminCodeError.textContent = "";
+
+});
