@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JS JEANS POINT BILLING</title>
     <link rel="stylesheet" href="/Software.css">
+    <!-- <link rel="stylesheet" href="/RollPrint.css"> -->
+    
 </head>
 <body>
 
@@ -241,9 +243,26 @@
         लॉगआउट करा
     </button>
     </a>
-    <button type="button" style="background-color:rgb(12, 95, 16);color:white"  id="downloadExcelBtn" class="btn btn-primary" onclick="return confirm('आजचा बिल रेकॉर्ड download करायचा का ')">
-            बिलांचा इतिहास एक्सेलमध्ये डाउनलोड Excel फाईल मध्ये आजचा सगळा
-    </button>
+    <button type="button"
+    id="downloadExcelBtn"
+    class="btn"
+    style="
+        background: linear-gradient(135deg, #198754, #0c5f10);
+        color: white;
+        padding: 11px 22px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 3px 8px rgba(12, 95, 16, 0.25);
+        transition: all 0.3s ease;
+    "
+    onclick="return confirm('आजचा बिल रेकॉर्ड Excel मध्ये डाउनलोड करायचा का?')">
+
+    📥 आजची बिल हिस्ट्री एक्सेलमध्ये डाउनलोड करा
+
+</button>
 
     <input type="file" id="backupFile"
            accept=".json,application/json" hidden>
@@ -255,7 +274,7 @@
     <!-- दुकानाची माहिती -->
     <div  class="shop-header">
         <h1>जेएस जीन्स पॉइंट</h1>
-        <p>येथे सर्व प्रकारची उत्पादने उपलब्ध आहेत</p>
+        <p>येथे सर्व प्रकारची कापड उत्पादने उपलब्ध आहेत</p>
         <p>शाखा, जामखेड, पाटोदा , करमाळा ,खर्डा</p>
         <p>मोबाईल: +91 9284659627</p>
         
@@ -369,12 +388,13 @@
         <p>
             Cash Amount:
             <input
-                type="number"
+                style="border:none;"
+                type="tel"
                 id="cashAmount"
                 value="0"
                 min="0"
                 step="0.01"
-                placeholder="Enter Cash Amount"
+                placeholder=""
             >
         </p>
 
@@ -398,7 +418,7 @@
 </div>
 
 
-    <div class="signature">
+    <div style="margin-top:30px;text-align:left;" class="signature">
         <p>जेएस जीन्स पॉइंट तर्फे</p>
         <br><br>
         <p>अधिकृत स्वाक्षरी</p>
@@ -410,13 +430,18 @@
         </p>
         <strong>धन्यवाद! पुन्हा भेट द्या.</strong><br/><br/>
 
-        <p>Software Devloped By Pradip Dongare❤️From A2Z IT HUB AHILYANAGAR</p>
+        <p>Software Devloped By Pradip Dongare @A2Z it Infotech</p>
     </div>
 
     <!-- बटणे -->
-    <div class="bill-actions no-print">
+    <div class="bill-actions no-print" style="text-align:center;justify-content:center;">
         <button type="button" class="btn btn-success"
-                id="printBtn">🖨 बिल प्रिंट करा</button>
+                id="printBtn">🖨 बिल प्रिंट करा झेरोक्स मध्ये 
+        </button>
+        <button type="button" class="btn btn-primary"
+        id="rollPrintBtn">🧾 Roll Print (80mm)
+        </button>
+                
 
         <button type="button" id="saveBillBtn" class="save_bill_buttton">
             बिल सेव्ह करा

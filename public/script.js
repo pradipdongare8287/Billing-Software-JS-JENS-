@@ -718,6 +718,56 @@ document.getElementById("printBtn").addEventListener("click", function() {
 });
 
 
+// =================================
+// 80MM ROLL PRINT SYSTEM
+// =================================
+
+
+document.getElementById("rollPrintBtn").addEventListener("click", function() {
+
+    const selectedPaymentMode = document.getElementById("paymentMode").value;
+
+    if (!selectedPaymentMode) {
+        alert("Please select Payment Mode before printing bill!");
+        return;
+    }
+
+    if (saveCurrentBill()) {
+
+        const rollCSS = document.createElement("link");
+
+        rollCSS.rel = "stylesheet";
+        rollCSS.href = "/RollPrint.css";
+
+        document.body.classList.add("roll-print-mode");
+
+        rollCSS.onload = function() {
+
+            window.addEventListener("afterprint", function() {
+
+                document.body.classList.remove("roll-print-mode");
+                rollCSS.remove();
+
+                billProducts = [];
+                currentBillNumber = "BILL-" + Date.now();
+                savedBillSignature = "";
+
+                document.getElementById("paymentMode").value = "";
+
+                saveData();
+                displayBill();
+
+            }, { once: true });
+
+            window.print();
+        };
+
+        document.head.appendChild(rollCSS);
+    }
+
+});
+
+
 
 
 // =================================
